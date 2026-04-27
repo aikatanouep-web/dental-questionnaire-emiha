@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#5d3b50">
+<title>初診問診表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* 加藤総合歯科 ブランドカラー: バーガンディ＋ベージュ */
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --ink: #2d2620;
+    --ink-soft: #6b6157;
+    --ink-mute: #a89e92;
+    --accent: #5d3b50;
+    --accent-deep: #432b3a;
+    --accent-soft: #ede2e8;
+    --accent-light: #f7f0f3;
+    --gold: #b08a4d;
+    --gold-deep: #8a6a37;
+    --line: #e6dfd3;
+    --line-soft: #f0ebe2;
+    --required: #b85450;
+    --success: #6b8e6b;
+    --focus-ring: rgba(93, 59, 80, 0.2);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    padding-bottom: calc(82px + var(--safe-bottom));
+  }
+
+  /* ===== Top Progress Bar ===== */
+  .progress-shell {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+    border-bottom: 1px solid var(--line-soft);
+    padding: 12px 20px 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .progress-step {
+    color: var(--ink-mute);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .progress-step strong {
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .progress-percent {
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--line-soft);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-deep) 0%, var(--accent) 100%);
+    border-radius: 4px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* ===== Header (only on first step) ===== */
+  .form-header {
+    padding: 40px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, #fff 0%, transparent 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+  }
+  .clinic-logo {
+    line-height: 0;
+  }
+  .clinic-logo img {
+    max-width: 320px;
+    width: 85%;
+    height: auto;
+    display: inline-block;
+  }
+  /* step-title横に控えめに表示する所要時間 */
+  .duration-inline {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 9px;
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    vertical-align: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ===== Steps ===== */
+  .step {
+    display: none;
+    padding: 12px 20px 24px;
+    animation: stepIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .step.active { display: block; }
+
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-title {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .step-desc {
+    font-size: 13px;
+    color: var(--ink-mute);
+    margin-bottom: 32px;
+    line-height: 1.7;
+  }
+
+  /* ===== Field ===== */
+  .field {
+    margin-bottom: 28px;
+  }
+  .field:last-child { margin-bottom: 0; }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+    line-height: 1.5;
+  }
+
+  .required-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--required);
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+  .optional-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-mute);
+    background: var(--line-soft);
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .field-hint {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-mute);
+    margin-bottom: 8px;
+    line-height: 1.6;
+  }
+
+  /* ===== Inputs ===== */
+  input[type="text"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="email"],
+  textarea,
+  select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="tel"]:focus,
+  input[type="date"]:focus,
+  input[type="email"]:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--accent-light);
+    box-shadow: 0 0 0 4px var(--focus-ring);
+  }
+
+  input.error,
+  textarea.error,
+  select.error {
+    border-color: var(--required);
+    background: #fdf3f3;
+  }
+
+  textarea {
+    resize: none;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 12 8'%3e%3cpath fill='none' stroke='%235d3b50' stroke-width='2' stroke-linecap='round' d='M1 1.5l5 5 5-5'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    padding-right: 44px;
+  }
+
+  /* ===== Options & Option (一貫設計) =====
+   * 設計方針:
+   * - .options: コンテナ。layout(grid/flex)とgapを決める
+   * - .option: アイテム。見た目(枠/背景/padding)を決める
+   * - 枠なしラジオは親に .options.no-frame を付与で制御
+   * - :has() は使わない(優先度問題回避)
+   */
+
+  /* コンテナ: デフォルトは縦1列 */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* レイアウトバリエーション */
+  .options.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .options.grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  .options.chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .options.inline-left {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+
+  /* アイテム: 基本のカード型 */
+  .option {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+    user-select: none;
+    box-sizing: border-box;
+  }
+  .option:active {
+    transform: scale(0.99);
+  }
+
+  /* ===== 親レイアウトに応じたアイテム調整 ===== */
+  /* grid-2/grid-3は中央寄せ(性別・受診内容など短い選択肢用) */
+  .options.grid-2 .option,
+  .options.grid-3 .option {
+    padding: 10px 8px;
+    justify-content: center;
+    text-align: center;
+  }
+  /* chipsはチェックを左、テキストも左詰め(視認性重視) */
+  .options.chips .option {
+    padding: 8px 10px;
+    min-height: 40px;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  /* グリッドだが左詰めしたい場合 */
+  .options.align-left .option {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 10px 12px;
+  }
+  /* インライン左詰め: 内容に応じた幅 */
+  .options.inline-left .option {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 8px 14px;
+    min-height: 40px;
+    justify-content: flex-start;
+  }
+
+  /* ===== 枠なしモード (主にラジオで使う) =====
+   * 親に .no-frame をつけると、その中の .option はカード枠を外す
+   */
+  .options.no-frame {
+    gap: 2px;
+  }
+  .options.no-frame .option {
+    background: transparent;
+    border-color: transparent;
+    padding: 6px 8px;
+    min-height: 36px;
+  }
+  .options.no-frame.inline-left {
+    gap: 6px;
+  }
+  .options.no-frame.inline-left .option {
+    padding: 6px 10px;
+  }
+  .options.no-frame .option:active {
+    background: var(--accent-soft);
+  }
+
+  /* ===== input自体は隠す ===== */
+  .option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ===== マーク(◯/□) ===== */
+  .opt-mark {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  .option input[type="radio"] ~ .opt-mark { border-radius: 50%; }
+  .option input[type="checkbox"] ~ .opt-mark { border-radius: 4px; }
+
+  .opt-mark::after {
+    content: '';
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .option input[type="radio"] ~ .opt-mark::after {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .option input[type="checkbox"] ~ .opt-mark::after {
+    width: 5px;
+    height: 9px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+
+  /* ===== 選択状態 ===== */
+  .option input:checked ~ .opt-mark {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .option input:checked ~ .opt-mark::after {
+    opacity: 1;
+  }
+  /* カード型: チェック時に枠と背景を変える */
+  .option input:checked ~ .opt-text {
+    color: var(--accent-deep);
+    font-weight: 500;
+  }
+  /* 枠ありモードのみ、選択時に背景・枠を強調 */
+  .options:not(.no-frame) .option:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* チップス用マークサイズ調整 */
+  .options.chips .opt-mark {
+    width: 16px;
+    height: 16px;
+  }
+  .options.chips .option input[type="checkbox"] ~ .opt-mark::after {
+    width: 4px;
+    height: 8px;
+  }
+  .options.chips .option input[type="radio"] ~ .opt-mark::after {
+    width: 7px;
+    height: 7px;
+  }
+
+  .opt-text { flex: 1; }
+
+  /* Two-column row (姓・名など) */
+  .col-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 10px;
+    row-gap: 12px;
+  }
+  .col-2 .col-item label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mute);
+    margin-bottom: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Date selects (年・月・日) */
+  .date-selects {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .date-selects .ds-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+  }
+  .date-selects .ds-item select,
+  .date-selects .ds-item input[list] {
+    width: auto;
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+    text-align: center;
+    text-align-last: center;
+    font-size: 14px;
+  }
+  .date-selects .ds-item select {
+    padding: 6px 22px 6px 8px;
+    background-position: right 8px center;
+    background-size: 10px 7px;
+  }
+  .date-selects .ds-year select,
+  .date-selects .ds-year input[list] { width: 78px; }
+  .date-selects .ds-month select,
+  .date-selects .ds-month input[list] { width: 52px; }
+  .date-selects .ds-day select,
+  .date-selects .ds-day input[list] { width: 52px; }
+  .date-selects .ds-label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+
+  /* Conditional revealed block */
+  .conditional {
+    margin-top: 14px;
+    padding: 16px;
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    animation: revealIn 0.3s ease;
+  }
+  .conditional .field-label {
+    font-size: 13px;
+    color: var(--accent-deep);
+    margin-bottom: 8px;
+  }
+  @keyframes revealIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Other input row */
+  .other-row {
+    margin-top: 4px;
+    display: none;
+    animation: revealIn 0.3s ease;
+  }
+  .other-row.show { display: block; }
+  .other-row input { font-size: 14px; }
+
+  /* Note block */
+  .note-block {
+    margin-bottom: 24px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #fff8ec 0%, #fdf3e0 100%);
+    border: 1px solid #e8d9b8;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #6b5a3a;
+    line-height: 1.75;
+  }
+  .note-block strong {
+    display: block;
+    color: #8b6f3a;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  /* Inline error message */
+  .error-msg {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #fdf3f3;
+    border-left: 3px solid var(--required);
+    border-radius: 0 6px 6px 0;
+    color: var(--required);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .error-msg.show { display: block; }
+
+  /* ===== Bottom fixed nav ===== */
+  .nav-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: saturate(1.4) blur(8px);
+    -webkit-backdrop-filter: saturate(1.4) blur(8px);
+    border-top: 1px solid var(--line-soft);
+    padding: 10px 16px calc(10px + var(--safe-bottom));
+    display: flex;
+    gap: 10px;
+    z-index: 40;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
+  }
+
+  .nav-bar button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+    border: none;
+  }
+  .nav-bar button:active { transform: scale(0.97); }
+
+  .btn-back {
+    flex: 0 0 auto;
+    width: 88px;
+    background: #fff;
+    color: var(--ink-soft);
+    border: 1.5px solid var(--line) !important;
+  }
+  .btn-back:active { background: var(--line-soft); }
+
+  .btn-next, .btn-submit {
+    flex: 1;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(93, 59, 80, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-next:active, .btn-submit:active {
+    background: var(--accent-deep);
+  }
+  .btn-submit {
+    background: var(--success);
+    box-shadow: 0 2px 8px rgba(107, 142, 107, 0.28);
+  }
+  .btn-submit:active { background: #1f6643; }
+
+  .btn-next::after {
+    content: '→';
+    font-size: 18px;
+  }
+
+  /* ===== Completion screen ===== */
+  .complete-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--bg);
+    padding: 32px 28px;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .complete-screen.show {
+    display: flex;
+    animation: stepIn 0.4s ease;
+  }
+  .complete-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(107, 142, 107, 0.22);
+    animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .complete-icon::after {
+    content: '';
+    width: 24px;
+    height: 14px;
+    border-left: 4px solid #fff;
+    border-bottom: 4px solid #fff;
+    transform: rotate(-45deg) translate(2px, -3px);
+  }
+  .complete-screen h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+  .complete-screen p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.85;
+  }
+
+  /* ===== iPad/Tablet ===== */
+  @media (min-width: 600px) {
+    body {
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--bg);
+      box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(26, 35, 50, 0.06);
+      min-height: 100vh;
+    }
+    .form-header { padding: 56px 28px; min-height: 190px; }
+    .clinic-logo img { max-width: 380px; }
+    .step { padding: 16px 28px 32px; }
+    .nav-bar {
+      max-width: 560px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: 100%;
+    }
+  }
+  /* 大画面 */
+  @media (min-width: 900px) {
+    body {
+      max-width: 640px;
+    }
+    .nav-bar {
+      max-width: 640px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Progress -->
+<div class="progress-shell" id="progressShell">
+  <div class="progress-meta">
+    <div class="progress-step">STEP <strong id="stepCurrent">1</strong> / <span id="stepTotal">5</span></div>
+    <div class="progress-percent" id="progressPercent">0%</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<!-- Header (Step 1のみ表示) -->
+<div class="form-header" id="formHeader">
+  <div class="clinic-logo">
+    <img src="data:image/webp;base64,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" alt="医療法人 えみは会 加藤総合歯科・矯正歯科">
+  </div>
+</div>
+
+<form id="dentalForm" novalidate>
+
+  <!-- ============ STEP 1: 基本情報 ============ -->
+  <section class="step active" data-step="1">
+    <div class="step-title">問診票<span class="duration-inline">所要時間 約5分</span></div>
+    <div class="step-desc">下記のご入力にご協力をお願いいたします。</div>
+
+    <div class="field">
+      <label class="field-label">氏名<span class="required-badge">必須</span></label>
+      <div class="col-2">
+        <div class="col-item">
+          <label for="lastName">姓</label>
+          <input type="text" id="lastName" name="lastName" placeholder="加藤" autocomplete="family-name" required>
+        </div>
+        <div class="col-item">
+          <label for="firstName">名</label>
+          <input type="text" id="firstName" name="firstName" placeholder="太郎" autocomplete="given-name" required>
+        </div>
+        <div class="col-item">
+          <label for="lastNameKana">せい</label>
+          <input type="text" id="lastNameKana" name="lastNameKana" placeholder="かとう" required>
+        </div>
+        <div class="col-item">
+          <label for="firstNameKana">めい</label>
+          <input type="text" id="firstNameKana" name="firstNameKana" placeholder="たろう" required>
+        </div>
+      </div>
+      <div class="error-msg">氏名・ふりがなを入力してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">性別<span class="required-badge">必須</span></label>
+      <div class="options inline-left no-frame">
+        <label class="option"><input type="radio" name="gender" value="男" required><span class="opt-mark"></span><span class="opt-text">男</span></label>
+        <label class="option"><input type="radio" name="gender" value="女"><span class="opt-mark"></span><span class="opt-text">女</span></label>
+      </div>
+      <div class="error-msg">性別を選択してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">生年月日<span class="required-badge">必須</span></label>
+      <div class="date-selects">
+        <div class="ds-item ds-year">
+          <input type="text" id="birthYear" name="birthYear" list="birthYearList" inputmode="numeric" placeholder="----" maxlength="4" autocomplete="off" required>
+          <datalist id="birthYearList"></datalist>
+          <span class="ds-label">年</span>
+        </div>
+        <div class="ds-item ds-month">
+          <input type="text" id="birthMonth" name="birthMonth" list="birthMonthList" inputmode="numeric" placeholder="--" maxlength="2" autocomplete="off" required>
+          <datalist id="birthMonthList"></datalist>
+          <span class="ds-label">月</span>
+        </div>
+        <div class="ds-item ds-day">
+          <input type="text" id="birthDay" name="birthDay" list="birthDayList" inputmode="numeric" placeholder="--" maxlength="2" autocomplete="off" required>
+          <datalist id="birthDayList"></datalist>
+          <span class="ds-label">日</span>
+        </div>
+      </div>
+      <div class="error-msg">生年月日を入力してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="postal">郵便番号<span class="required-badge">必須</span></label>
+      <input type="tel" id="postal" name="postal" inputmode="numeric" placeholder="980-0000" autocomplete="postal-code" maxlength="8" required>
+      <div class="error-msg">郵便番号を入力してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="prefecture">都道府県<span class="required-badge">必須</span></label>
+      <select id="prefecture" name="prefecture" required>
+        <option value="北海道">北海道</option>
+        <option value="青森県">青森県</option>
+        <option value="岩手県">岩手県</option>
+        <option value="宮城県">宮城県</option>
+        <option value="秋田県">秋田県</option>
+        <option value="山形県">山形県</option>
+        <option value="福島県">福島県</option>
+        <option value="茨城県">茨城県</option>
+        <option value="栃木県">栃木県</option>
+        <option value="群馬県">群馬県</option>
+        <option value="埼玉県">埼玉県</option>
+        <option value="千葉県">千葉県</option>
+        <option value="東京都">東京都</option>
+        <option value="神奈川県">神奈川県</option>
+        <option value="新潟県">新潟県</option>
+        <option value="富山県">富山県</option>
+        <option value="石川県">石川県</option>
+        <option value="福井県">福井県</option>
+        <option value="山梨県">山梨県</option>
+        <option value="長野県">長野県</option>
+        <option value="岐阜県">岐阜県</option>
+        <option value="静岡県">静岡県</option>
+        <option value="愛知県">愛知県</option>
+        <option value="三重県">三重県</option>
+        <option value="滋賀県">滋賀県</option>
+        <option value="京都府">京都府</option>
+        <option value="大阪府" selected>大阪府</option>
+        <option value="兵庫県">兵庫県</option>
+        <option value="奈良県">奈良県</option>
+        <option value="和歌山県">和歌山県</option>
+        <option value="鳥取県">鳥取県</option>
+        <option value="島根県">島根県</option>
+        <option value="岡山県">岡山県</option>
+        <option value="広島県">広島県</option>
+        <option value="山口県">山口県</option>
+        <option value="徳島県">徳島県</option>
+        <option value="香川県">香川県</option>
+        <option value="愛媛県">愛媛県</option>
+        <option value="高知県">高知県</option>
+        <option value="福岡県">福岡県</option>
+        <option value="佐賀県">佐賀県</option>
+        <option value="長崎県">長崎県</option>
+        <option value="熊本県">熊本県</option>
+        <option value="大分県">大分県</option>
+        <option value="宮崎県">宮崎県</option>
+        <option value="鹿児島県">鹿児島県</option>
+        <option value="沖縄県">沖縄県</option>
+      </select>
+      <div class="error-msg">都道府県を選択してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="addressMain">市区町村<span class="required-badge">必須</span></label>
+      <input type="text" id="addressMain" name="addressMain" placeholder="羽曳野市白鳥" autocomplete="address-level2" required>
+      <div class="error-msg">市区町村を入力してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="addressNumber">番地<span class="required-badge">必須</span></label>
+      <input type="text" id="addressNumber" name="addressNumber" placeholder="1-2-3" required>
+      <div class="error-msg">番地を入力してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="addressBuilding">建物名・部屋番号<span class="optional-badge">任意</span></label>
+      <input type="text" id="addressBuilding" name="addressBuilding" placeholder="○○マンション 101号室">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="phone">電話番号<span class="required-badge">必須</span></label>
+      <input type="tel" id="phone" name="phone" inputmode="numeric" placeholder="090-8888-9999" autocomplete="tel" maxlength="13" required>
+      <div class="error-msg">電話番号を入力してください</div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2: 来院について ============ -->
+  <section class="step" data-step="2">
+    <div class="step-title">来院について</div>
+    <div class="step-desc">ご来院の経緯と目的をお伺いします。</div>
+
+    <div class="field">
+      <label class="field-label">どうやって当院を選んで頂きましたか?<span class="required-badge">必須</span></label>
+      <span class="field-hint">該当するものを全てお選びください(複数選択可)</span>
+      <div class="options chips">
+        <label class="option"><input type="checkbox" name="referral" value="紹介"><span class="opt-mark"></span><span class="opt-text">紹介</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="「加藤総合歯科」と検索"><span class="opt-mark"></span><span class="opt-text">「加藤総合歯科」と検索して</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="Google検索"><span class="opt-mark"></span><span class="opt-text">Google検索</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="Yahoo!検索"><span class="opt-mark"></span><span class="opt-text">Yahoo!検索</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="AIツール検索"><span class="opt-mark"></span><span class="opt-text">AIツール検索(ChatGPT、Geminiなど)</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="看板を見て"><span class="opt-mark"></span><span class="opt-text">看板を見て</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="インスタグラム"><span class="opt-mark"></span><span class="opt-text">インスタグラム</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="YouTube"><span class="opt-mark"></span><span class="opt-text">YouTube</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="TikTok"><span class="opt-mark"></span><span class="opt-text">TikTok</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="口コミ"><span class="opt-mark"></span><span class="opt-text">口コミを見て</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="GoogleMAP"><span class="opt-mark"></span><span class="opt-text">Google MAP</span></label>
+        <label class="option"><input type="checkbox" name="referral" value="その他" required><span class="opt-mark"></span><span class="opt-text">その他</span></label>
+      </div>
+      <div class="error-msg">1つ以上選択してください</div>
+
+      <div class="conditional" id="referrerNameBox" style="display:none;">
+        <label class="field-label" for="referrerName">紹介者様のお名前を教えてください</label>
+        <input type="text" id="referrerName" name="referrerName">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">受診の目的<span class="required-badge">必須</span></label>
+      <span class="field-hint">該当するものを全てお選びください（複数選択可）</span>
+      <div class="options chips">
+        <label class="option"><input type="checkbox" name="purpose" value="歯が痛い"><span class="opt-mark"></span><span class="opt-text">歯が痛い</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="しみる"><span class="opt-mark"></span><span class="opt-text">しみる</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="むし歯がある"><span class="opt-mark"></span><span class="opt-text">むし歯がある</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="歯茎が痛い"><span class="opt-mark"></span><span class="opt-text">歯茎が痛い</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="歯茎の腫れ"><span class="opt-mark"></span><span class="opt-text">歯茎の腫れ</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="出血する"><span class="opt-mark"></span><span class="opt-text">出血する</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="顎が痛い"><span class="opt-mark"></span><span class="opt-text">顎が痛い</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="舌が痛い"><span class="opt-mark"></span><span class="opt-text">舌が痛い</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="入れ歯の調子が悪い"><span class="opt-mark"></span><span class="opt-text">入れ歯の調子が悪い</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="検診希望"><span class="opt-mark"></span><span class="opt-text">検診希望</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="口臭が気になる"><span class="opt-mark"></span><span class="opt-text">口臭が気になる</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="歯石を取ってほしい"><span class="opt-mark"></span><span class="opt-text">歯石を取ってほしい</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="着色を取ってほしい"><span class="opt-mark"></span><span class="opt-text">着色を取ってほしい</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="詰め物やかぶせ物を作り直したい"><span class="opt-mark"></span><span class="opt-text">詰め物・かぶせ物を作り直したい</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="歯並びが気になる"><span class="opt-mark"></span><span class="opt-text">歯並びが気になる</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="ホワイトニング"><span class="opt-mark"></span><span class="opt-text">ホワイトニングに興味がある</span></label>
+        <label class="option"><input type="checkbox" name="purpose" value="その他"><span class="opt-mark"></span><span class="opt-text">その他</span></label>
+      </div>
+      <div class="error-msg">1つ以上選択してください</div>
+
+      <div class="conditional" id="purposeOtherBox" style="display:none;">
+        <label class="field-label" for="purposeOther">具体的にご記入ください</label>
+        <input type="text" id="purposeOther" name="purposeOther">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">治療範囲のご希望<span class="required-badge">必須</span></label>
+      <div class="options no-frame">
+        <label class="option"><input type="radio" name="treatmentScope" value="気になるところだけ治したい" required><span class="opt-mark"></span><span class="opt-text">気になるところだけ治したい</span></label>
+        <label class="option"><input type="radio" name="treatmentScope" value="他にも悪いところがあれば相談"><span class="opt-mark"></span><span class="opt-text">他にも悪いところがあれば相談の上治療や予防がしたい</span></label>
+        <label class="option"><input type="radio" name="treatmentScope" value="生涯自分の歯で食事したい"><span class="opt-mark"></span><span class="opt-text">生涯自分の歯で健康的に食事がしたい</span></label>
+        <label class="option"><input type="radio" name="treatmentScope" value="できるだけ歯を白くしたい"><span class="opt-mark"></span><span class="opt-text">できるだけ歯を白くしたい</span></label>
+        <label class="option"><input type="radio" name="treatmentScope" value="特になし"><span class="opt-mark"></span><span class="opt-text">特になし</span></label>
+        <label class="option" id="treatmentScopeOtherToggle"><input type="radio" name="treatmentScope" value="その他"><span class="opt-mark"></span><span class="opt-text">その他</span></label>
+      </div>
+      <div class="other-row" id="treatmentScopeOtherRow">
+        <input type="text" id="treatmentScopeOther" name="treatmentScopeOther" placeholder="具体的にご記入ください">
+      </div>
+      <div class="error-msg">選択してください</div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3: 健康状態 ============ -->
+  <section class="step" data-step="3">
+    <div class="step-title">健康状態について</div>
+    <div class="step-desc">安全な治療のため、健康状態をお伺いします。</div>
+
+    <div class="field">
+      <label class="field-label">過去・現在のご病気や配慮が必要なこと<span class="required-badge">必須</span></label>
+      <span class="field-hint">該当するものを全てお選びください</span>
+      <div class="options chips">
+        <label class="option"><input type="checkbox" name="medicalHistory" value="心臓病"><span class="opt-mark"></span><span class="opt-text">心臓病</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="高血圧"><span class="opt-mark"></span><span class="opt-text">高血圧</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="糖尿病"><span class="opt-mark"></span><span class="opt-text">糖尿病</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="脳疾患"><span class="opt-mark"></span><span class="opt-text">脳疾患</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="骨粗鬆症"><span class="opt-mark"></span><span class="opt-text">骨粗鬆症</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="肝臓病 A型"><span class="opt-mark"></span><span class="opt-text">肝臓病 A型</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="肝臓病 B型"><span class="opt-mark"></span><span class="opt-text">肝臓病 B型</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="肝臓病 C型"><span class="opt-mark"></span><span class="opt-text">肝臓病 C型</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="肝臓病 その他"><span class="opt-mark"></span><span class="opt-text">肝臓病 その他</span></label>
+        <label class="option" id="medicalOtherToggle"><input type="checkbox" name="medicalHistory" value="その他"><span class="opt-mark"></span><span class="opt-text">その他</span></label>
+        <label class="option"><input type="checkbox" name="medicalHistory" value="特になし"><span class="opt-mark"></span><span class="opt-text">特になし</span></label>
+      </div>
+      <div class="other-row" id="medicalOtherRow">
+        <input type="text" id="medicalHistoryOther" name="medicalHistoryOther" placeholder="その他の内容をご記入ください">
+      </div>
+      <div class="error-msg">1つ以上選択してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="pastIllness">過去にかかった病気<span class="required-badge">必須</span></label>
+      <span class="field-hint">特になければ「なし」とご記入ください</span>
+      <textarea id="pastIllness" name="pastIllness" required></textarea>
+      <div class="error-msg">入力してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">現在の状況<span class="required-badge">必須</span></label>
+      <span class="field-hint">該当するものを全てお選びください</span>
+      <div class="options grid-2 align-left">
+        <label class="option"><input type="checkbox" name="currentStatus" value="妊娠中"><span class="opt-mark"></span><span class="opt-text">妊娠中</span></label>
+        <label class="option"><input type="checkbox" name="currentStatus" value="授乳中"><span class="opt-mark"></span><span class="opt-text">授乳中</span></label>
+        <label class="option"><input type="checkbox" name="currentStatus" value="喫煙中"><span class="opt-mark"></span><span class="opt-text">喫煙中</span></label>
+        <label class="option"><input type="checkbox" name="currentStatus" value="血が止まりにくい"><span class="opt-mark"></span><span class="opt-text">血が止まりにくい</span></label>
+        <label class="option"><input type="checkbox" name="currentStatus" value="特になし"><span class="opt-mark"></span><span class="opt-text">特になし</span></label>
+      </div>
+      <div class="error-msg">1つ以上選択してください</div>
+
+      <div class="conditional" id="pregnancyBox" style="display:none;">
+        <label class="field-label" for="pregnancyDetail">妊娠週数・出産予定日</label>
+        <span class="field-hint">例：妊娠13週目、出産予定日2025年2月20日</span>
+        <input type="text" id="pregnancyDetail" name="pregnancyDetail">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="medication">服用中のお薬<span class="optional-badge">任意</span></label>
+      <span class="field-hint">服用されているお薬があればご記入ください</span>
+      <textarea id="medication" name="medication" placeholder="高血圧の薬を毎朝1錠"></textarea>
+    </div>
+
+    <div class="field">
+      <label class="field-label">薬でアレルギーを起こしたことは？<span class="required-badge">必須</span></label>
+      <div class="options inline-left no-frame">
+        <label class="option"><input type="radio" name="allergy" value="ある" required><span class="opt-mark"></span><span class="opt-text">ある</span></label>
+        <label class="option"><input type="radio" name="allergy" value="ない"><span class="opt-mark"></span><span class="opt-text">ない</span></label>
+      </div>
+      <div class="error-msg">選択してください</div>
+
+      <div class="conditional" id="allergyBox" style="display:none;">
+        <label class="field-label" for="allergyDetail">アレルギーを起こしたお薬の名前</label>
+        <input type="text" id="allergyDetail" name="allergyDetail">
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 4: 歯科受診歴 ============ -->
+  <section class="step" data-step="4">
+    <div class="step-title">歯科受診歴</div>
+    <div class="step-desc">これまでの歯科受診についてお伺いします。</div>
+
+    <div class="field">
+      <label class="field-label" for="lastVisit">最後に歯科医院に行ったのはいつ？<span class="required-badge">必須</span></label>
+      <select id="lastVisit" name="lastVisit" required>
+        <option value="">選択してください</option>
+        <option value="今回が初めて">今回が初めて</option>
+        <option value="1か月前">1か月前</option>
+        <option value="2か月前">2か月前</option>
+        <option value="3か月前">3か月前</option>
+        <option value="4か月前">4か月前</option>
+        <option value="5か月前">5か月前</option>
+        <option value="6か月前">6か月前</option>
+        <option value="7か月前">7か月前</option>
+        <option value="8か月前">8か月前</option>
+        <option value="9か月前">9か月前</option>
+        <option value="10か月前">10か月前</option>
+        <option value="11か月前">11か月前</option>
+        <option value="1年前">1年前</option>
+        <option value="2年前">2年前</option>
+        <option value="3年前">3年前</option>
+        <option value="4年前">4年前</option>
+        <option value="5年以上前">5年以上前</option>
+      </select>
+      <div class="error-msg">選択してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">そのとき何をされましたか？<span class="optional-badge">任意</span></label>
+      <div class="options inline-left no-frame">
+        <label class="option"><input type="radio" name="lastVisitReason" value="治療"><span class="opt-mark"></span><span class="opt-text">治療</span></label>
+        <label class="option"><input type="radio" name="lastVisitReason" value="予防"><span class="opt-mark"></span><span class="opt-text">予防</span></label>
+        <label class="option" id="lastVisitOtherToggle"><input type="radio" name="lastVisitReason" value="その他"><span class="opt-mark"></span><span class="opt-text">その他</span></label>
+      </div>
+      <div class="other-row" id="lastVisitOtherRow">
+        <input type="text" id="lastVisitReasonOther" name="lastVisitReasonOther" placeholder="具体的にご記入ください">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="badExperience">歯科医院で嫌な思いをされたこと<span class="required-badge">必須</span></label>
+      <span class="field-hint">通院の妨げになったことなど。なければ「なし」とご記入ください</span>
+      <textarea id="badExperience" name="badExperience" required></textarea>
+      <div class="error-msg">入力してください</div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 5: 参考情報 ============ -->
+  <section class="step" data-step="5">
+    <div class="step-title">参考情報</div>
+    <div class="step-desc">より良い治療のため、参考にお伺いします。</div>
+
+    <div class="field">
+      <label class="field-label">家族構成<span class="required-badge">必須</span></label>
+      <span class="field-hint">該当するものを全てお選びください</span>
+      <div class="options grid-3 align-left">
+        <label class="option"><input type="checkbox" name="family" value="夫"><span class="opt-mark"></span><span class="opt-text">夫</span></label>
+        <label class="option"><input type="checkbox" name="family" value="妻"><span class="opt-mark"></span><span class="opt-text">妻</span></label>
+        <label class="option"><input type="checkbox" name="family" value="子供"><span class="opt-mark"></span><span class="opt-text">子供</span></label>
+        <label class="option"><input type="checkbox" name="family" value="祖母"><span class="opt-mark"></span><span class="opt-text">祖母</span></label>
+        <label class="option"><input type="checkbox" name="family" value="祖父"><span class="opt-mark"></span><span class="opt-text">祖父</span></label>
+        <label class="option"><input type="checkbox" name="family" value="孫"><span class="opt-mark"></span><span class="opt-text">孫</span></label>
+        <label class="option"><input type="checkbox" name="family" value="犬"><span class="opt-mark"></span><span class="opt-text">犬</span></label>
+        <label class="option"><input type="checkbox" name="family" value="猫"><span class="opt-mark"></span><span class="opt-text">猫</span></label>
+        <label class="option" id="familyOtherToggle"><input type="checkbox" name="family" value="その他"><span class="opt-mark"></span><span class="opt-text">その他</span></label>
+      </div>
+      <div class="other-row" id="familyOtherRow">
+        <input type="text" id="familyOther" name="familyOther" placeholder="具体的にご記入ください">
+      </div>
+      <div class="error-msg">1つ以上選択してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">趣味<span class="required-badge">必須</span></label>
+      <span class="field-hint">該当するものを全てお選びください</span>
+      <div class="options chips">
+        <label class="option"><input type="checkbox" name="hobby" value="旅行"><span class="opt-mark"></span><span class="opt-text">旅行</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="食べ歩き"><span class="opt-mark"></span><span class="opt-text">食べ歩き</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="車"><span class="opt-mark"></span><span class="opt-text">車</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="バイク"><span class="opt-mark"></span><span class="opt-text">バイク</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="登山"><span class="opt-mark"></span><span class="opt-text">登山</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="読書"><span class="opt-mark"></span><span class="opt-text">読書</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="映画鑑賞"><span class="opt-mark"></span><span class="opt-text">映画鑑賞</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="料理"><span class="opt-mark"></span><span class="opt-text">料理</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="ゲーム"><span class="opt-mark"></span><span class="opt-text">ゲーム</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="キャンプ"><span class="opt-mark"></span><span class="opt-text">キャンプ</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="カメラ"><span class="opt-mark"></span><span class="opt-text">カメラ</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="ヨガ"><span class="opt-mark"></span><span class="opt-text">ヨガ</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="ジム"><span class="opt-mark"></span><span class="opt-text">ジム</span></label>
+        <label class="option"><input type="checkbox" name="hobby" value="お酒"><span class="opt-mark"></span><span class="opt-text">お酒</span></label>
+        <label class="option" id="hobbyOtherToggle"><input type="checkbox" name="hobby" value="その他"><span class="opt-mark"></span><span class="opt-text">その他</span></label>
+      </div>
+      <div class="other-row" id="hobbyOtherRow">
+        <input type="text" id="hobbyOther" name="hobbyOther" placeholder="具体的にご記入ください">
+      </div>
+      <div class="error-msg">1つ以上選択してください</div>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="occupation">職業<span class="required-badge">必須</span></label>
+      <select id="occupation" name="occupation" required>
+        <option value="">選択してください</option>
+        <option value="医療・保健サービス">医療・保健サービス(医師・看護師・薬剤師など)</option>
+        <option value="教育・学術">教育・学術(教師・研究者など)</option>
+        <option value="建設・工業">建設・工業(建築士・技術者など)</option>
+        <option value="サービス業">サービス業(小売・飲食・美容など)</option>
+        <option value="IT・技術">IT・技術(プログラマー・エンジニアなど)</option>
+        <option value="農林水産・鉱業">農林水産・鉱業</option>
+        <option value="公務員">公務員</option>
+        <option value="自由業・フリーランサー">自由業・フリーランサー</option>
+        <option value="学生">学生</option>
+        <option value="無職">無職</option>
+        <option value="その他">その他</option>
+      </select>
+      <div class="other-row" id="occupationOtherRow">
+        <input type="text" id="occupationOther" name="occupationOther" placeholder="具体的にご記入ください">
+      </div>
+      <div class="error-msg">選択してください</div>
+    </div>
+  </section>
+
+  <!-- ============ Complete ============ -->
+  <div class="complete-screen" id="completeScreen">
+    <div class="complete-icon"></div>
+    <h2>送信が完了しました</h2>
+    <p>ご協力ありがとうございました。<br>受付までお進みください。</p>
+  </div>
+
+</form>
+
+<!-- Navigation -->
+<nav class="nav-bar" id="navBar">
+  <button type="button" class="btn-back" id="btnBack" style="display:none;">戻る</button>
+  <button type="button" class="btn-next" id="btnNext">次へ</button>
+  <button type="button" class="btn-submit" id="btnSubmit" style="display:none;">送信する</button>
+</nav>
+
+<script>
+  const form = document.getElementById('dentalForm');
+  const steps = document.querySelectorAll('.step');
+  const totalSteps = steps.length;
+  const stepCurrent = document.getElementById('stepCurrent');
+  const progressFill = document.getElementById('progressFill');
+  const progressPercent = document.getElementById('progressPercent');
+  const btnBack = document.getElementById('btnBack');
+  const btnNext = document.getElementById('btnNext');
+  const btnSubmit = document.getElementById('btnSubmit');
+  const formHeader = document.getElementById('formHeader');
+  const navBar = document.getElementById('navBar');
+  const progressShell = document.getElementById('progressShell');
+  const completeScreen = document.getElementById('completeScreen');
+
+  document.getElementById('stepTotal').textContent = totalSteps;
+
+  let currentStep = 1;
+
+  function updateProgress() {
+    const percent = Math.round((currentStep / totalSteps) * 100);
+    progressFill.style.width = percent + '%';
+    progressPercent.textContent = percent + '%';
+    stepCurrent.textContent = currentStep;
+  }
+
+  function showStep(n) {
+    steps.forEach(s => s.classList.remove('active'));
+    document.querySelector(`[data-step="${n}"]`).classList.add('active');
+    currentStep = n;
+    updateProgress();
+
+    btnBack.style.display = n === 1 ? 'none' : 'block';
+    if (n === totalSteps) {
+      btnNext.style.display = 'none';
+      btnSubmit.style.display = 'flex';
+    } else {
+      btnNext.style.display = 'flex';
+      btnSubmit.style.display = 'none';
+    }
+    formHeader.style.display = n === 1 ? 'block' : 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // バリデーション
+  function validateStep(n) {
+    const stepEl = document.querySelector(`[data-step="${n}"]`);
+    const fields = stepEl.querySelectorAll('.field');
+    let isValid = true;
+    let firstInvalid = null;
+
+    fields.forEach(field => {
+      const errMsg = field.querySelector('.error-msg');
+      const requiredAll = field.querySelectorAll('[required]');
+
+      const checkedGroups = new Set();
+      let fieldValid = true;
+      const invalidEls = [];
+      let customError = null;
+
+      requiredAll.forEach(req => {
+        if (req.type === 'radio') {
+          if (checkedGroups.has(req.name)) return;
+          checkedGroups.add(req.name);
+          const checked = stepEl.querySelector(`input[name="${req.name}"]:checked`);
+          if (!checked) { fieldValid = false; }
+        } else if (req.type === 'checkbox') {
+          if (checkedGroups.has(req.name)) return;
+          checkedGroups.add(req.name);
+          const checked = stepEl.querySelectorAll(`input[name="${req.name}"]:checked`);
+          if (checked.length === 0) { fieldValid = false; }
+        } else {
+          if (!req.value.trim()) {
+            fieldValid = false;
+            invalidEls.push(req);
+          }
+        }
+      });
+
+      // ===== 形式バリデーション =====
+      // 郵便番号は3桁-4桁 (123-4567)
+      const postalInput = field.querySelector('#postal');
+      if (postalInput && postalInput.value.trim()) {
+        const postalPattern = /^\d{3}-\d{4}$/;
+        if (!postalPattern.test(postalInput.value.trim())) {
+          fieldValid = false;
+          customError = '郵便番号は「123-4567」の形式で入力してください';
+          if (!invalidEls.includes(postalInput)) invalidEls.push(postalInput);
+        }
+      }
+      // 電話番号も簡易チェック
+      const phoneInput = field.querySelector('#phone');
+      if (phoneInput && phoneInput.value.trim()) {
+        const digits = phoneInput.value.replace(/-/g, '');
+        if (!/^\d{10,11}$/.test(digits)) {
+          fieldValid = false;
+          customError = '電話番号は10〜11桁の数字で入力してください';
+          if (!invalidEls.includes(phoneInput)) invalidEls.push(phoneInput);
+        }
+      }
+      // ふりがな(せい・めい)はひらがなのみ許可
+      // 許可: ひらがな(\u3041-\u3096)、長音符ー、゛゜、空白
+      const kanaInputs = [
+        field.querySelector('#lastNameKana'),
+        field.querySelector('#firstNameKana')
+      ].filter(Boolean);
+      kanaInputs.forEach(kanaEl => {
+        if (kanaEl.value.trim()) {
+          const hiraganaPattern = /^[\u3041-\u3096ー゛゜ぁ-ん\s　]+$/;
+          if (!hiraganaPattern.test(kanaEl.value.trim())) {
+            fieldValid = false;
+            customError = 'ふりがなはひらがなで入力してください';
+            if (!invalidEls.includes(kanaEl)) invalidEls.push(kanaEl);
+          }
+        }
+      });
+
+      if (!fieldValid) {
+        isValid = false;
+        if (errMsg) {
+          if (customError) errMsg.textContent = customError;
+          errMsg.classList.add('show');
+        }
+        invalidEls.forEach(el => {
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
+            el.classList.add('error');
+          }
+        });
+        if (!firstInvalid) firstInvalid = field;
+      } else {
+        if (errMsg) errMsg.classList.remove('show');
+        requiredAll.forEach(el => {
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
+            el.classList.remove('error');
+          }
+        });
+      }
+    });
+
+    // 最初のエラー箇所までスクロール
+    if (firstInvalid) {
+      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return isValid;
+  }
+
+  // エラー入力時に解除
+  form.addEventListener('input', (e) => {
+    if (e.target.classList.contains('error')) {
+      e.target.classList.remove('error');
+      const errMsg = e.target.closest('.field')?.querySelector('.error-msg');
+      if (errMsg) errMsg.classList.remove('show');
+    }
+  });
+  form.addEventListener('change', (e) => {
+    const field = e.target.closest('.field');
+    if (field) {
+      const errMsg = field.querySelector('.error-msg');
+      if (errMsg) errMsg.classList.remove('show');
+    }
+  });
+
+  // 次へ
+  btnNext.addEventListener('click', () => {
+    if (validateStep(currentStep)) {
+      showStep(currentStep + 1);
+    }
+  });
+
+  // 戻る
+  btnBack.addEventListener('click', () => {
+    if (currentStep > 1) showStep(currentStep - 1);
+  });
+
+  // 送信
+  // ===== GAS Webアプリ URL =====
+  const GAS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbx-CiE6FZZdO38YU_4o9zR-UPszlJOAB_HrIonNrkJSwAdx7pT0f3o0IjAui-x_UH9N/exec';
+
+  btnSubmit.addEventListener('click', async () => {
+    if (!validateStep(currentStep)) return;
+
+    // データ収集
+    const formData = new FormData(form);
+    const data = {};
+    formData.forEach((value, key) => {
+      if (data[key]) {
+        if (!Array.isArray(data[key])) data[key] = [data[key]];
+        data[key].push(value);
+      } else {
+        data[key] = value;
+      }
+    });
+    console.log('送信データ:', data);
+
+    // 送信中UIに切り替え
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = '送信中...';
+    btnBack.disabled = true;
+
+    try {
+      // GAS Webアプリへ送信 (CORS制約のためno-corsで送信)
+      // no-corsの場合レスポンスの中身は読めないが、送信自体は届く
+      await fetch(GAS_ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        cache: 'no-cache',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(data)
+      });
+
+      // 完了画面表示(画面全体を覆う)
+      steps.forEach(s => s.classList.remove('active'));
+      completeScreen.classList.add('show');
+      formHeader.style.display = 'none';
+      navBar.style.display = 'none';
+      progressShell.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    } catch (err) {
+      console.error('送信エラー:', err);
+      alert('送信に失敗しました。電波の良い場所で再度お試しください。');
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = '送信する';
+      btnBack.disabled = false;
+    }
+  });
+
+  // ===== 条件分岐 =====
+  // 紹介(チェックボックス)
+  document.querySelectorAll('input[name="referral"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const intro = document.querySelector('input[name="referral"][value="紹介"]');
+      document.getElementById('referrerNameBox').style.display = intro.checked ? 'block' : 'none';
+    });
+  });
+
+  // 受診目的
+  document.querySelectorAll('input[name="purpose"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const other = document.querySelector('input[name="purpose"][value="その他"]');
+      document.getElementById('purposeOtherBox').style.display = other.checked ? 'block' : 'none';
+    });
+  });
+
+  // 妊娠中
+  document.querySelectorAll('input[name="currentStatus"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const preg = document.querySelector('input[name="currentStatus"][value="妊娠中"]');
+      document.getElementById('pregnancyBox').style.display = preg.checked ? 'block' : 'none';
+    });
+  });
+
+  // アレルギー
+  document.querySelectorAll('input[name="allergy"]').forEach(el => {
+    el.addEventListener('change', () => {
+      const v = document.querySelector('input[name="allergy"]:checked')?.value;
+      document.getElementById('allergyBox').style.display = v === 'ある' ? 'block' : 'none';
+    });
+  });
+
+  // 「その他」入力欄を表示するヘルパー
+  function setupOtherToggle(toggleId, rowId, name, isCheckbox = false) {
+    document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+      el.addEventListener('change', () => {
+        let show = false;
+        if (isCheckbox) {
+          show = document.querySelector(`input[name="${name}"][value="その他"]`)?.checked;
+        } else {
+          show = document.querySelector(`input[name="${name}"]:checked`)?.value === 'その他';
+        }
+        document.getElementById(rowId).classList.toggle('show', !!show);
+      });
+    });
+  }
+
+  setupOtherToggle('treatmentScopeOtherToggle', 'treatmentScopeOtherRow', 'treatmentScope', false);
+  setupOtherToggle('medicalOtherToggle', 'medicalOtherRow', 'medicalHistory', true);
+  setupOtherToggle('lastVisitOtherToggle', 'lastVisitOtherRow', 'lastVisitReason', false);
+  setupOtherToggle('familyOtherToggle', 'familyOtherRow', 'family', true);
+  setupOtherToggle('hobbyOtherToggle', 'hobbyOtherRow', 'hobby', true);
+
+  // 職業(select)の「その他」処理
+  document.getElementById('occupation').addEventListener('change', (e) => {
+    document.getElementById('occupationOtherRow').classList.toggle('show', e.target.value === 'その他');
+  });
+
+  // ===== 生年月日プルダウン初期化 =====
+  (function initBirthSelects() {
+    const yearInput = document.getElementById('birthYear');
+    const monthInput = document.getElementById('birthMonth');
+    const dayInput = document.getElementById('birthDay');
+    const yearList = document.getElementById('birthYearList');
+    const monthList = document.getElementById('birthMonthList');
+    const dayList = document.getElementById('birthDayList');
+    const currentYear = new Date().getFullYear();
+
+    // 年(現在から120年前まで、新しい順)
+    for (let y = currentYear; y >= currentYear - 120; y--) {
+      const opt = document.createElement('option');
+      opt.value = y;
+      yearList.appendChild(opt);
+    }
+    // 月
+    for (let m = 1; m <= 12; m++) {
+      const opt = document.createElement('option');
+      opt.value = m;
+      monthList.appendChild(opt);
+    }
+    // 日(初期は31日まで、年月の値に応じて再生成)
+    function rebuildDays() {
+      const y = parseInt(yearInput.value);
+      const m = parseInt(monthInput.value);
+      dayList.innerHTML = '';
+      let maxDay = 31;
+      if (y && m) {
+        maxDay = new Date(y, m, 0).getDate(); // その月の末日
+      } else if (m) {
+        maxDay = [31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+      }
+      for (let d = 1; d <= maxDay; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        dayList.appendChild(opt);
+      }
+      // 不正な日(maxDayを超えた)は空に
+      if (dayInput.value && parseInt(dayInput.value) > maxDay) {
+        dayInput.value = '';
+      }
+    }
+    rebuildDays();
+
+    // 全角→半角自動変換 + 数字以外を除去
+    function normalizeNumeric(input, max) {
+      const cursorPos = input.selectionStart;
+      let v = input.value
+        .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/[^0-9]/g, '');
+      if (max && v.length > max) v = v.slice(0, max);
+      if (v !== input.value) {
+        input.value = v;
+        try { input.setSelectionRange(cursorPos, cursorPos); } catch(e) {}
+      }
+    }
+
+    yearInput.addEventListener('input', () => {
+      normalizeNumeric(yearInput, 4);
+      rebuildDays();
+    });
+    monthInput.addEventListener('input', () => {
+      normalizeNumeric(monthInput, 2);
+      rebuildDays();
+    });
+    dayInput.addEventListener('input', () => {
+      normalizeNumeric(dayInput, 2);
+    });
+  })();
+
+  // ===== 全角→半角変換ヘルパー =====
+  function toHalfWidth(str) {
+    return str
+      // 全角数字→半角
+      .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      // 全角ハイフン類→半角
+      .replace(/[ー－‐−―ｰ]/g, '-')
+      // 全角スペース除去
+      .replace(/[\s　]/g, '');
+  }
+
+  // 数字とハイフンのみ半角化(番地など、漢字・カナはそのまま残す)
+  function digitsAndHyphenToHalf(str) {
+    return str
+      .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+      .replace(/[ー－‐−―ｰ]/g, '-');
+  }
+
+  // カタカナ→ひらがな変換 (全角・半角カナ両対応)
+  function toHiragana(str) {
+    return str
+      // 半角カナ→全角カナ (一旦)
+      .replace(/[\uFF61-\uFF9F]/g, ch => {
+        const halfToFull = {
+          'ｱ':'ア','ｲ':'イ','ｳ':'ウ','ｴ':'エ','ｵ':'オ',
+          'ｶ':'カ','ｷ':'キ','ｸ':'ク','ｹ':'ケ','ｺ':'コ',
+          'ｻ':'サ','ｼ':'シ','ｽ':'ス','ｾ':'セ','ｿ':'ソ',
+          'ﾀ':'タ','ﾁ':'チ','ﾂ':'ツ','ﾃ':'テ','ﾄ':'ト',
+          'ﾅ':'ナ','ﾆ':'ニ','ﾇ':'ヌ','ﾈ':'ネ','ﾉ':'ノ',
+          'ﾊ':'ハ','ﾋ':'ヒ','ﾌ':'フ','ﾍ':'ヘ','ﾎ':'ホ',
+          'ﾏ':'マ','ﾐ':'ミ','ﾑ':'ム','ﾒ':'メ','ﾓ':'モ',
+          'ﾔ':'ヤ','ﾕ':'ユ','ﾖ':'ヨ',
+          'ﾗ':'ラ','ﾘ':'リ','ﾙ':'ル','ﾚ':'レ','ﾛ':'ロ',
+          'ﾜ':'ワ','ｦ':'ヲ','ﾝ':'ン',
+          'ｧ':'ァ','ｨ':'ィ','ｩ':'ゥ','ｪ':'ェ','ｫ':'ォ',
+          'ｯ':'ッ','ｬ':'ャ','ｭ':'ュ','ｮ':'ョ',
+          'ｰ':'ー','｡':'。','｢':'「','｣':'」','､':'、','･':'・'
+        };
+        return halfToFull[ch] || ch;
+      })
+      // 半角の濁点・半濁点を結合
+      .replace(/(.)[ﾞ]/g, (_, ch) => {
+        const dakuten = {'カ':'ガ','キ':'ギ','ク':'グ','ケ':'ゲ','コ':'ゴ','サ':'ザ','シ':'ジ','ス':'ズ','セ':'ゼ','ソ':'ゾ','タ':'ダ','チ':'ヂ','ツ':'ヅ','テ':'デ','ト':'ド','ハ':'バ','ヒ':'ビ','フ':'ブ','ヘ':'ベ','ホ':'ボ','ウ':'ヴ'};
+        return dakuten[ch] || (ch + 'ﾞ');
+      })
+      .replace(/(.)[ﾟ]/g, (_, ch) => {
+        const handakuten = {'ハ':'パ','ヒ':'ピ','フ':'プ','ヘ':'ペ','ホ':'ポ'};
+        return handakuten[ch] || (ch + 'ﾟ');
+      })
+      // 全角カタカナ→ひらがな
+      .replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+  }
+
+  // 番地に全角→半角変換を適用 (リアルタイム)
+  const addressNumberEl = document.getElementById('addressNumber');
+  if (addressNumberEl) {
+    addressNumberEl.addEventListener('input', (e) => {
+      const cursorPos = e.target.selectionStart;
+      const newVal = digitsAndHyphenToHalf(e.target.value);
+      if (newVal !== e.target.value) {
+        e.target.value = newVal;
+        e.target.setSelectionRange(cursorPos, cursorPos);
+      }
+    });
+  }
+
+  // ふりがな(せい・めい)はカタカナで入力された場合もひらがなに自動変換
+  ['lastNameKana', 'firstNameKana'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
+      const cursorPos = e.target.selectionStart;
+      const newVal = toHiragana(e.target.value);
+      if (newVal !== e.target.value) {
+        e.target.value = newVal;
+        e.target.setSelectionRange(cursorPos, cursorPos);
+      }
+    });
+  });
+
+  // ===== 郵便番号フォーマット (###-####) =====
+  const postalEl = document.getElementById('postal');
+  postalEl.addEventListener('input', (e) => {
+    const cursorAtEnd = e.target.selectionStart === e.target.value.length;
+    let v = toHalfWidth(e.target.value).replace(/[^0-9]/g, '');
+    if (v.length > 7) v = v.slice(0, 7);
+    if (v.length >= 4) {
+      v = v.slice(0, 3) + '-' + v.slice(3);
+    }
+    e.target.value = v;
+    // カーソル位置を末尾に
+    if (cursorAtEnd) {
+      e.target.setSelectionRange(v.length, v.length);
+    }
+  });
+  postalEl.addEventListener('blur', (e) => {
+    e.target.value = toHalfWidth(e.target.value).replace(/[^0-9-]/g, '');
+  });
+
+  // ===== 電話番号フォーマット =====
+  // 桁数と先頭から市外局番を判定してハイフンを自動挿入
+  // 携帯/IP/フリーダイヤル: 11桁
+  // 固定電話: 10桁(市外局番2-5桁の組合せ)
+  const phoneEl = document.getElementById('phone');
+
+  // 市外局番が2桁の地域(東京23区、大阪市内)
+  const AREA_2 = ['03', '06'];
+  // 市外局番が4桁の主要例(地方の小規模市外局番)
+  const AREA_4 = [
+    '0123','0124','0125','0126','0133','0134','0135','0136','0137','0138','0139',
+    '0142','0143','0144','0145','0146','0152','0153','0154','0155','0156','0157','0158','0162','0163','0164','0165','0166','0167',
+    '0172','0173','0175','0176','0178','0179','0182','0183','0184','0185','0186','0187','0191','0192','0193','0194','0195','0197','0198',
+    '0220','0223','0224','0225','0226','0228','0229','0233','0234','0235','0237','0238','0240','0241','0242','0243','0244','0246','0247','0248','0250','0254','0255','0256','0257','0258','0259','0260','0261','0263','0264','0265','0266','0267','0268','0269','0270','0274','0276','0277','0278','0279','0280','0282','0283','0284','0285','0287','0288','0289','0291','0293','0294','0295','0296','0297','0299',
+    '0422','0428','0436','0438','0439','0460','0463','0465','0466','0467','0470','0475','0476','0478','0479','0480','0493','0494','0495',
+    '0531','0532','0533','0536','0537','0538','0544','0545','0547','0548','0550','0551','0553','0554','0555','0555','0556','0557','0558','0561','0562','0563','0564','0565','0566','0567','0568','0569','0572','0573','0574','0575','0576','0577','0578','0581','0584','0585','0587','0594','0595','0596','0597','0598','0599',
+    '0721','0725','0735','0736','0737','0738','0739','0740','0742','0743','0744','0745','0746','0747','0748','0749','0761','0763','0765','0766','0767','0768','0770','0771','0772','0773','0774','0776','0778','0779','0790','0791','0794','0795','0796','0797','0798','0799',
+    '0820','0823','0824','0826','0827','0829','0833','0834','0835','0836','0837','0838','0845','0846','0847','0848','0852','0853','0854','0855','0856','0857','0858','0859','0863','0865','0866','0867','0868','0869','0875','0877','0879','0880','0883','0884','0885','0887','0889','0892','0893','0894','0895','0896','0897','0898',
+    '0920','0930','0940','0942','0943','0944','0946','0947','0948','0949','0950','0952','0954','0955','0956','0957','0959','0964','0965','0966','0967','0968','0969','0972','0973','0974','0977','0978','0979','0980','0982','0983','0984','0985','0986','0987','0993','0994','0995','0996','0997'
+  ];
+
+  function formatPhone(raw) {
+    let v = toHalfWidth(raw).replace(/[^0-9]/g, '');
+    if (v.length > 11) v = v.slice(0, 11);
+    if (v.length === 0) return '';
+
+    // 11桁: 携帯・IP・フリーダイヤル系 (3-4-4)
+    if (/^(070|080|090|050|020)/.test(v) && v.length > 10) {
+      if (v.length <= 3) return v;
+      if (v.length <= 7) return v.slice(0, 3) + '-' + v.slice(3);
+      return v.slice(0, 3) + '-' + v.slice(3, 7) + '-' + v.slice(7);
+    }
+    // フリーダイヤル(0120/0800): 4-3-4
+    if (/^(0120|0800)/.test(v)) {
+      if (v.length <= 4) return v;
+      if (v.length <= 7) return v.slice(0, 4) + '-' + v.slice(4);
+      return v.slice(0, 4) + '-' + v.slice(4, 7) + '-' + v.slice(7);
+    }
+    // 携帯入力途中(まだ11桁未満だが先頭が070/080/090/050)
+    if (/^(070|080|090|050)/.test(v)) {
+      if (v.length <= 3) return v;
+      if (v.length <= 7) return v.slice(0, 3) + '-' + v.slice(3);
+      return v.slice(0, 3) + '-' + v.slice(3, 7) + '-' + v.slice(7);
+    }
+    // 市外局番2桁(03/06): 2-4-4
+    if (AREA_2.includes(v.slice(0, 2))) {
+      if (v.length <= 2) return v;
+      if (v.length <= 6) return v.slice(0, 2) + '-' + v.slice(2);
+      return v.slice(0, 2) + '-' + v.slice(2, 6) + '-' + v.slice(6, 10);
+    }
+    // 市外局番4桁: 4-2-4
+    if (v.length >= 4 && AREA_4.includes(v.slice(0, 4))) {
+      if (v.length <= 4) return v;
+      if (v.length <= 6) return v.slice(0, 4) + '-' + v.slice(4);
+      return v.slice(0, 4) + '-' + v.slice(4, 6) + '-' + v.slice(6, 10);
+    }
+    // デフォルト(市外局番3桁): 3-3-4
+    if (v.length <= 3) return v;
+    if (v.length <= 6) return v.slice(0, 3) + '-' + v.slice(3);
+    return v.slice(0, 3) + '-' + v.slice(3, 6) + '-' + v.slice(6, 10);
+  }
+  phoneEl.addEventListener('input', (e) => {
+    const cursorAtEnd = e.target.selectionStart === e.target.value.length;
+    const formatted = formatPhone(e.target.value);
+    e.target.value = formatted;
+    if (cursorAtEnd) {
+      e.target.setSelectionRange(formatted.length, formatted.length);
+    }
+  });
+  phoneEl.addEventListener('blur', (e) => {
+    e.target.value = formatPhone(e.target.value);
+  });
+
+  // ===== 郵便番号→住所自動入力 =====
+
+
+  // 初期化
+  updateProgress();
+</script>
+
+</body>
+</html>
